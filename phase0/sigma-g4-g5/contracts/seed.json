@@ -1,5 +1,5 @@
 {
-  "_note": "PROVISIONAL SYNTHETIC seed data only — Ahmed Khan Quetta menu/prices agar istemal hon to woh bhi PROVISIONAL SYNTHETIC hain, confirmed restaurant data NAHI. Koi asal client data nahi. Prices paisa mein (integer).",
+  "_note": "PROVISIONAL SYNTHETIC DEMO seed data only — confirmed restaurant/client data NAHI. Koi asal client data nahi. Prices paisa mein (integer).",
   "bills": [
     {
       "bill_id": "bill_001",
