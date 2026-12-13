@@ -1,9 +1,5 @@
-# CODEOWNERS reviewer pending confirmation (CEO, 2026-12-13):
-# co-founder GitHub username abhi confirm nahi hai, is liye koi
-# placeholder/ghalat username nahi lagaya gaya.
-# Username confirm hote hi in paths par reviewer lagaya jayega:
-#   apps/backend/
-#   packages/contracts/
-#   .github/
-# Tab tak CODEOWNERS enforcement ko gate evidence nahi mana jayega;
-# branch protection (PR + 1 approval, no bypass) phir bhi laagu hai.
+# CODEOWNERS — Phase 0 (G3)
+# Reviewer: CEO account confirmed 2026-12-13.
+apps/backend/ @muse-ceo-amsynthetics
+packages/contracts/ @muse-ceo-amsynthetics
+.github/ @muse-ceo-amsynthetics
