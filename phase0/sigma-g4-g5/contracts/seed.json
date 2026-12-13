@@ -1,0 +1,253 @@
+{
+  "_note": "PROVISIONAL SYNTHETIC DEMO seed data only — confirmed restaurant/client data NAHI. Koi asal client data nahi. Prices paisa mein (integer).",
+  "bills": [
+    {
+      "bill_id": "bill_001",
+      "order_ids": [
+        "ord_ready_001",
+        "ord_served_001"
+      ],
+      "paid_paisa": 0,
+      "status": "open",
+      "table_number": 4,
+      "total_paisa": 155000
+    }
+  ],
+  "menu_items": [
+    {
+      "available": true,
+      "category": "Desi",
+      "id": "mi_desi_01",
+      "name": "Demo Chicken Karahi Half",
+      "price_paisa": 115000,
+      "station": "desi",
+      "data_status": "PROVISIONAL_SYNTHETIC"
+    },
+    {
+      "available": true,
+      "category": "Desi",
+      "id": "mi_desi_02",
+      "name": "Demo Daal Fry",
+      "price_paisa": 35000,
+      "station": "desi",
+      "data_status": "PROVISIONAL_SYNTHETIC"
+    },
+    {
+      "available": false,
+      "category": "BBQ",
+      "id": "mi_desi_03",
+      "name": "Demo Seekh Kabab 4pc",
+      "price_paisa": 48000,
+      "station": "desi",
+      "data_status": "PROVISIONAL_SYNTHETIC"
+    },
+    {
+      "available": true,
+      "category": "Chinese",
+      "id": "mi_chi_01",
+      "name": "Demo Chicken Fried Rice",
+      "price_paisa": 55000,
+      "station": "chinese",
+      "data_status": "PROVISIONAL_SYNTHETIC"
+    },
+    {
+      "available": true,
+      "category": "Drinks",
+      "id": "mi_drk_01",
+      "name": "Demo Mint Margarita",
+      "price_paisa": 25000,
+      "station": "drinks",
+      "data_status": "PROVISIONAL_SYNTHETIC"
+    },
+    {
+      "available": true,
+      "category": "Drinks",
+      "id": "mi_drk_02",
+      "name": "Demo Kashmiri Chai",
+      "price_paisa": 20000,
+      "station": "drinks",
+      "data_status": "PROVISIONAL_SYNTHETIC"
+    }
+  ],
+  "orders": [
+    {
+      "derived_status": "PENDING_CONFIRMATION",
+      "items": [
+        {
+          "item_id": "oi_001",
+          "menu_item_id": "mi_desi_01",
+          "name": "Demo Chicken Karahi Half",
+          "note": "mirch kam",
+          "qty": 1,
+          "station": "desi",
+          "status": "PENDING_CONFIRMATION",
+          "unit_price_paisa": 115000
+        }
+      ],
+      "order_id": "ord_pending_001",
+      "table_number": 1
+    },
+    {
+      "derived_status": "RECEIVED",
+      "items": [
+        {
+          "item_id": "oi_002",
+          "menu_item_id": "mi_chi_01",
+          "name": "Demo Chicken Fried Rice",
+          "note": null,
+          "qty": 2,
+          "station": "chinese",
+          "status": "RECEIVED",
+          "unit_price_paisa": 55000
+        }
+      ],
+      "order_id": "ord_received_001",
+      "table_number": 2
+    },
+    {
+      "derived_status": "PREPARING",
+      "items": [
+        {
+          "item_id": "oi_003",
+          "menu_item_id": "mi_desi_02",
+          "name": "Demo Daal Fry",
+          "note": "no onion",
+          "qty": 1,
+          "station": "desi",
+          "status": "PREPARING",
+          "unit_price_paisa": 35000
+        },
+        {
+          "item_id": "oi_004",
+          "menu_item_id": "mi_drk_01",
+          "name": "Demo Mint Margarita",
+          "note": null,
+          "qty": 2,
+          "station": "drinks",
+          "status": "READY",
+          "unit_price_paisa": 25000
+        }
+      ],
+      "order_id": "ord_preparing_001",
+      "table_number": 2
+    },
+    {
+      "derived_status": "READY",
+      "items": [
+        {
+          "item_id": "oi_005",
+          "menu_item_id": "mi_drk_02",
+          "name": "Demo Kashmiri Chai",
+          "note": null,
+          "qty": 2,
+          "station": "drinks",
+          "status": "READY",
+          "unit_price_paisa": 20000
+        }
+      ],
+      "order_id": "ord_ready_001",
+      "table_number": 4
+    },
+    {
+      "derived_status": "SERVED",
+      "items": [
+        {
+          "item_id": "oi_006",
+          "menu_item_id": "mi_desi_01",
+          "name": "Demo Chicken Karahi Half",
+          "note": null,
+          "qty": 1,
+          "station": "desi",
+          "status": "SERVED",
+          "unit_price_paisa": 115000
+        }
+      ],
+      "order_id": "ord_served_001",
+      "table_number": 4
+    },
+    {
+      "derived_status": "REJECTED",
+      "items": [
+        {
+          "item_id": "oi_007",
+          "menu_item_id": "mi_desi_03",
+          "name": "Demo Seekh Kabab 4pc",
+          "note": null,
+          "qty": 1,
+          "reason_code": "ITEM_SOLD_OUT",
+          "station": "desi",
+          "status": "REJECTED",
+          "unit_price_paisa": 48000
+        }
+      ],
+      "order_id": "ord_rejected_001",
+      "table_number": 1
+    },
+    {
+      "derived_status": "VOIDED",
+      "items": [
+        {
+          "item_id": "oi_008",
+          "menu_item_id": "mi_drk_01",
+          "name": "Demo Mint Margarita",
+          "note": null,
+          "qty": 1,
+          "reason_code": "GUEST_CHANGED_MIND",
+          "station": "drinks",
+          "status": "VOIDED",
+          "unit_price_paisa": 25000
+        }
+      ],
+      "order_id": "ord_voided_001",
+      "table_number": 2
+    },
+    {
+      "derived_status": "EXPIRED",
+      "items": [
+        {
+          "item_id": "oi_009",
+          "menu_item_id": "mi_chi_01",
+          "name": "Demo Chicken Fried Rice",
+          "note": null,
+          "qty": 1,
+          "reason_code": "CONFIRMATION_TIMEOUT",
+          "station": "chinese",
+          "status": "EXPIRED",
+          "unit_price_paisa": 55000
+        }
+      ],
+      "order_id": "ord_expired_001",
+      "table_number": 3
+    }
+  ],
+  "restaurant": {
+    "currency": "PKR",
+    "id": "rest_synthetic_001",
+    "name": "Synthetic Demo Restaurant",
+    "timezone": "Asia/Karachi",
+    "data_status": "PROVISIONAL_SYNTHETIC"
+  },
+  "tables": [
+    {
+      "id": "tbl_01",
+      "number": 1,
+      "status": "open"
+    },
+    {
+      "id": "tbl_02",
+      "number": 2,
+      "status": "open"
+    },
+    {
+      "id": "tbl_03",
+      "number": 3,
+      "status": "closed"
+    },
+    {
+      "id": "tbl_04",
+      "number": 4,
+      "status": "open"
+    }
+  ],
+  "data_status": "PROVISIONAL_SYNTHETIC"
+}

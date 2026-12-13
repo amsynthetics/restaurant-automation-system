@@ -29,3 +29,48 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - name: Build backend image (no push, Phase 0)
         run: docker build -f apps/backend/Dockerfile -t am-backend:phase0 .
+
+  phase0-sigma-g4-g5:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - run: python3 -m pip install --quiet pyyaml
+      - name: Sigma G4+G5 evidence checks (6/6)
+        run: python3 phase0/sigma-g4-g5/tools/run_all_tests.py
+
+  phase0-delta-g2:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: synthetic-ci-only
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      PGHOST: 127.0.0.1
+      PGPORT: "5432"
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - run: python3 -m pip install --quiet psycopg2-binary
+      - name: Bootstrap roles + synthetic DB (Delta G2)
+        env:
+          PGPASSWORD: synthetic-ci-only
+        run: |
+          psql -h 127.0.0.1 -U postgres -v ON_ERROR_STOP=1 -f phase0/delta-g2-g6/sql/00_bootstrap.sql
+          psql -h 127.0.0.1 -U postgres -v ON_ERROR_STOP=1 -c "CREATE DATABASE phase0_synthetic OWNER phase0_owner"
+      - name: Schema + seed (synthetic only)
+        env:
+          PGPASSWORD: synthetic-local-drill-only
+        run: |
+          psql -h 127.0.0.1 -U phase0_owner -d phase0_synthetic -v ON_ERROR_STOP=1 -f phase0/delta-g2-g6/sql/01_schema.sql
+          psql -h 127.0.0.1 -U phase0_owner -d phase0_synthetic -v ON_ERROR_STOP=1 -f phase0/delta-g2-g6/sql/02_seed.sql
+      - name: Delta G2 isolation suite (merge gate)
+        env:
+          PGPASSWORD: synthetic-local-drill-only
+        run: python3 phase0/delta-g2-g6/scripts/g2_isolation_suite.py

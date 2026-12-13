@@ -1,0 +1,362 @@
+openapi: 3.0.3
+info:
+  title: Restaurant Automation API (Phase 0 Contract Draft)
+  version: 0.1.0-phase0
+  description: >
+    PHASE 0 DRAFT — representative endpoints only, synthetic/mock use.
+    No real auth, no production data.
+    Q.6 (CEO exact, 2026-12-13): Hybrid — guest API auth is Bearer only;
+    the recovery credential is an HttpOnly cookie, NOT an auth token. Only
+    POST /api/v1/guest/recovery exchanges a valid cookie + scanned table
+    credential for a fresh Bearer token + rotated cookie. Ordering, cart,
+    bill and waiter endpoints ignore the cookie; Bearer is mandatory there.
+    Q.5: recovery only on the same device + same browser profile with site
+    data intact; otherwise the new-device path applies (no error wall).
+x-cors:
+  note: >
+    CORS draft policy (Q.6, confirm with Revision 7): allow only configured
+    frontend origins per restaurant deployment; no wildcard with credentials.
+    Allowed methods GET/POST/PATCH; allowed headers Authorization, Content-Type,
+    Idempotency-Key. Preflight cached max 600s. Mock may allow localhost only.
+servers:
+  - url: http://localhost:4010
+    description: Local mock only (Phase 0)
+security:
+  - bearerAuth: []
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: >
+        PLACEHOLDER ONLY for contract shape. Phase 0 has no real auth;
+        token issuing/verification is out of scope until separately approved.
+        Guest API auth is Bearer only (Q.6); the recovery cookie is never
+        accepted as an auth token on ordering/cart/bill/waiter endpoints.
+    recoveryCookie:
+      type: apiKey
+      in: cookie
+      name: guest_recovery
+      description: >
+        HttpOnly recovery credential (Q.6) — NOT an auth token. Accepted
+        only by POST /api/v1/guest/recovery together with the scanned table
+        credential; rotated on every successful recovery.
+  schemas:
+    Error:
+      type: object
+      required: [code, message]
+      properties:
+        code: { type: string, example: ITEM_SOLD_OUT }
+        message: { type: string, example: "Ye item khatam ho gaya hai" }
+        details: { type: object, additionalProperties: true }
+    OrderItem:
+      type: object
+      required: [item_id, menu_item_id, name, qty, station, status]
+      properties:
+        item_id: { type: string }
+        menu_item_id: { type: string }
+        name: { type: string }
+        qty: { type: integer, minimum: 1 }
+        note: { type: string, nullable: true }
+        station: { type: string, enum: [desi, chinese, drinks] }
+        status:
+          type: string
+          enum: [PENDING_CONFIRMATION, RECEIVED, PREPARING, READY, SERVED, REJECTED, VOIDED, EXPIRED]
+        unit_price_paisa: { type: integer, description: "Snapshot; kitchen payloads must omit price" }
+    Order:
+      type: object
+      required: [order_id, table_number, items, derived_status]
+      properties:
+        order_id: { type: string }
+        table_number: { type: integer }
+        derived_status: { type: string, description: "Derived from item statuses, never set manually" }
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/OrderItem' }
+        duplicate: { type: boolean, description: "True when idempotent replay returned the original result" }
+  responses:
+    BadRequest:
+      description: Validation error
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    Unauthorized:
+      description: Missing/expired session or token
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    Forbidden:
+      description: Role not allowed
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    NotFound:
+      description: Not found
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    Conflict:
+      description: State conflict (e.g. session closed, bill already paid)
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    Unprocessable:
+      description: Business rule error (e.g. item sold out)
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    PhaseNotAvailable:
+      description: Endpoint belongs to a later phase; mock returns this
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+paths:
+  /guest/menu:
+    get:
+      operationId: getGuestMenu
+      x-phase: 1
+      x-roles: [guest]
+      summary: Menu for guest QR session (station-tagged, sold-out visible)
+      responses:
+        '200': { description: Menu }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /guest/session:
+    post:
+      operationId: createGuestSession
+      x-phase: 1
+      x-roles: [guest]
+      summary: Start guest session from table QR token (no login/account)
+      responses:
+        '201': { description: Session created }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /api/v1/guest/recovery:
+    post:
+      operationId: recoverGuestSession
+      x-phase: 1
+      x-roles: [guest]
+      security:
+        - recoveryCookie: []
+      summary: "Q.5/Q.6 recovery: valid HttpOnly cookie + scanned table credential -> fresh Bearer + rotated cookie"
+      description: >
+        Same device + same browser profile with site data intact only.
+        Cookies cleared, incognito closed, browser/phone changed, or session
+        closed/expired (idle 30-45 min, absolute 4-6h) means no recovery:
+        the client takes the new-device path instead of an error wall.
+        A photographed QR alone recovers nothing; another device never sees
+        prior orders/cart/bill. Credential is never transferred.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [table_credential]
+              properties:
+                table_credential: { type: string, description: "Scanned table QR credential" }
+      responses:
+        '200': { description: "Fresh Bearer token issued; recovery cookie rotated (Set-Cookie)" }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /orders:
+    post:
+      operationId: createOrder
+      x-phase: 1
+      x-roles: [guest]
+      summary: Create order (idempotent via client_op_id)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [client_op_id, items]
+              properties:
+                client_op_id: { type: string, format: uuid }
+                items:
+                  type: array
+                  items:
+                    type: object
+                    required: [menu_item_id, qty]
+                    properties:
+                      menu_item_id: { type: string }
+                      qty: { type: integer, minimum: 1 }
+                      note: { type: string }
+      responses:
+        '201':
+          description: Order created (or original result on DUPLICATE replay)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Order' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+  /orders/{order_id}:
+    get:
+      operationId: getOrder
+      x-phase: 1
+      x-roles: [guest, waiter, kitchen, counter, manager]
+      summary: Order status (guest sees only own session; kitchen sees no prices)
+      parameters:
+        - name: order_id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Order
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Order' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /orders/{order_id}/confirm:
+    post:
+      operationId: confirmOrder
+      x-phase: 1
+      x-roles: [waiter, counter, manager]
+      summary: Staff confirms guest first order (kitchen release)
+      parameters:
+        - name: order_id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { description: Confirmed }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /orders/{order_id}/items/{item_id}/status:
+    patch:
+      operationId: updateOrderItemStatus
+      x-phase: 1
+      x-roles: [kitchen, waiter, manager]
+      summary: Item-level status change; order status is derived
+      parameters:
+        - name: order_id
+          in: path
+          required: true
+          schema: { type: string }
+        - name: item_id
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [status]
+              properties:
+                status:
+                  type: string
+                  enum: [RECEIVED, PREPARING, READY, SERVED, REJECTED, VOIDED]
+                reason_code: { type: string, description: "Required for REJECTED/VOIDED" }
+      responses:
+        '200': { description: Updated }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /kitchen/queue:
+    get:
+      operationId: getKitchenQueue
+      x-phase: 1
+      x-roles: [kitchen, manager]
+      summary: Station-wise queue with order age; no price/payment fields
+      parameters:
+        - name: station
+          in: query
+          required: false
+          schema: { type: string, enum: [desi, chinese, drinks] }
+      responses:
+        '200': { description: Queue }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /counter/bills/{bill_id}:
+    get:
+      operationId: getBill
+      x-phase: 1
+      x-roles: [counter, manager]
+      summary: Running bill for a table session
+      parameters:
+        - name: bill_id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { description: Bill }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /counter/bills/{bill_id}/split:
+    post:
+      operationId: splitBill
+      x-phase: 1
+      x-roles: [counter, manager]
+      summary: Split bill (item-wise or equal parts); allocations must sum to total
+      parameters:
+        - name: bill_id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '201': { description: Splits created }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+  /counter/bills/{bill_id}/payments:
+    post:
+      operationId: recordPayment
+      x-phase: 1
+      x-roles: [counter, manager]
+      summary: Record cash/manual digital payment (idempotent; reference required for digital)
+      parameters:
+        - name: bill_id
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [client_op_id, amount_paisa, method]
+              properties:
+                client_op_id: { type: string, format: uuid }
+                amount_paisa: { type: integer, minimum: 1 }
+                method: { type: string, enum: [cash, manual_digital] }
+                reference: { type: string, nullable: true }
+      responses:
+        '201': { description: Payment recorded (or original on DUPLICATE replay) }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /inventory/deductions:
+    post:
+      operationId: createInventoryDeduction
+      x-phase: 2
+      x-roles: [manager]
+      summary: "Phase 2 only — mock must return phase error"
+      responses:
+        '201': { description: Created (not available in Phase 0/1 mock) }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '501': { $ref: '#/components/responses/PhaseNotAvailable' }
+  /reports/margin:
+    get:
+      operationId: getMarginReport
+      x-phase: 2
+      x-roles: [manager, owner]
+      summary: "Phase 2 only — mock must return phase error"
+      responses:
+        '200': { description: Margin report (not available in Phase 0/1 mock) }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '501': { $ref: '#/components/responses/PhaseNotAvailable' }
