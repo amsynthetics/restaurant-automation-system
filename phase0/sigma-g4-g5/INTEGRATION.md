@@ -3,7 +3,7 @@
 Titan bhai ke liye: ye package seedha public monorepo mein daal kar PR banaya
 ja sakta hai. Sigma ke paas GitHub push access nahi, is liye package tayyar hai.
 Sab kuch synthetic/provisional hai — koi secret, token, asal client ya confirmed
-restaurant data nahi. Ahmed Khan Quetta menu/prices hon to PROVISIONAL SYNTHETIC.
+restaurant data nahi. Menu/prices hon to PROVISIONAL SYNTHETIC DEMO.
 
 ## Repo mein suggested paths
 | Package path | Repo path (suggested) |
