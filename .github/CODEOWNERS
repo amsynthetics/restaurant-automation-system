@@ -1,0 +1,7 @@
+# Placeholder owner until the co-founder reviewer GitHub username is
+# confirmed (open question to CEO/Founder, 2026-12-13). Replace
+# @amsynthetics with the confirmed reviewer handle(s) before relying on
+# CODEOWNERS enforcement as gate evidence.
+apps/backend/ @amsynthetics
+packages/contracts/ @amsynthetics
+.github/ @amsynthetics

@@ -1,0 +1,20 @@
+openapi: 3.1.0
+info:
+  title: A M Synthetics Restaurant Platform API
+  version: 0.0.0-phase0
+  description: >-
+    Phase 0 stub only. Synthetic data only; no production endpoints.
+paths:
+  /v1/health:
+    get:
+      operationId: getHealth
+      summary: Health check (Phase 0 stub)
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status: { type: string, example: ok }
