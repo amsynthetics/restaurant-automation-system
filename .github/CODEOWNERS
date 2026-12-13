@@ -1,7 +1,9 @@
-# Placeholder owner until the co-founder reviewer GitHub username is
-# confirmed (open question to CEO/Founder, 2026-12-13). Replace
-# @amsynthetics with the confirmed reviewer handle(s) before relying on
-# CODEOWNERS enforcement as gate evidence.
-apps/backend/ @amsynthetics
-packages/contracts/ @amsynthetics
-.github/ @amsynthetics
+# CODEOWNERS reviewer pending confirmation (CEO, 2026-12-13):
+# co-founder GitHub username abhi confirm nahi hai, is liye koi
+# placeholder/ghalat username nahi lagaya gaya.
+# Username confirm hote hi in paths par reviewer lagaya jayega:
+#   apps/backend/
+#   packages/contracts/
+#   .github/
+# Tab tak CODEOWNERS enforcement ko gate evidence nahi mana jayega;
+# branch protection (PR + 1 approval, no bypass) phir bhi laagu hai.
