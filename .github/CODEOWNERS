@@ -1,0 +1,12 @@
+# CODEOWNERS — Phase 0 (G3)
+# Reviewer: CEO account confirmed 2026-12-13.
+apps/backend/ @ceo-amsynthetics
+packages/contracts/ @ceo-amsynthetics
+.github/ @ceo-amsynthetics
+phase0/ @ceo-amsynthetics
+
+
+
+
+
+
